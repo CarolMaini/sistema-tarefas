@@ -81,7 +81,7 @@ Uma tarefa descreve o que deve ser feito e pode conter, conforme a necessidade d
 - responsável padrão opcional para as ocorrências geradas;
 - estado ativo/inativo.
 
-Uma tarefa recorrente já representa o planejamento da atividade. Suas ocorrências concretas representam cada execução prevista.
+Uma tarefa recorrente já representa o planejamento da atividade. Para cada data prevista, a tarefa gera diretamente uma ordem de serviço. Não haverá uma entidade `Occurrence` intermediária.
 
 Exemplos:
 - No workspace Banheiro: “Limpar privada”, semanalmente.
@@ -93,13 +93,17 @@ Os exemplos acima demonstram que a mesma estrutura de tarefa pode organizar roti
 
 ### 3.5 Ordem de serviço
 
-O conceito **Ordem de serviço** substitui conceitualmente a ocorrência isolada (*Occurrence*) como unidade concreta de trabalho. É a instância de uma tarefa para uma data prevista.
+A **Ordem de serviço (WorkOrder)** é a unidade concreta de trabalho: cada tarefa gera sua própria ordem de serviço para cada data prevista. A ordem substitui diretamente a antiga ocorrência (*Occurrence*); não haverá uma entidade intermediária entre tarefa e ordem de serviço.
 
-A ordem de serviço deve concentrar o ciclo de responsabilidade e execução que atualmente está distribuído entre *Occurrence*, *Assignment* e *Execution*.
+Uma ordem de serviço corresponde a uma tarefa em uma data específica. Se três tarefas do workspace Banheiro estiverem previstas para a mesma data, serão geradas três ordens de serviço independentes — uma para cada tarefa. Elas podem aparecer agrupadas visualmente por workspace e data, mas não serão reunidas em uma única ordem.
+
+A ordem de serviço concentra o ciclo de responsabilidade e execução anteriormente distribuído entre *Occurrence*, *Assignment* e *Execution*. Cada ordem possui seu próprio responsável, estado e registro de execução.
 
 No mínimo, deverá representar:
 - tarefa de origem;
+- workspace da tarefa;
 - data prevista;
+- cópia dos dados descritivos relevantes da tarefa no momento da geração (por exemplo, título e descrição), para que edições posteriores da tarefa não alterem uma ordem já criada;
 - responsável atual, opcional;
 - estado da execução;
 - data/hora de início, se aplicável;
@@ -111,13 +115,13 @@ No mínimo, deverá representar:
 
 #### Responsabilidade e reivindicação
 
-- Uma ordem pode ser gerada já atribuída ao responsável padrão definido na tarefa.
+- Cada ordem de serviço possui um único responsável atual, opcional. Se a tarefa definir um responsável padrão, a ordem será gerada atribuída a ele.
 - Se não houver responsável padrão, a ordem fica disponível para ser assumida por um membro autorizado da família.
 - Um membro autorizado pode reivindicar uma ordem sem responsável para si.
 - A reivindicação deve ser atômica no banco de dados para impedir que duas pessoas assumam a mesma ordem simultaneamente.
 - Os papéis da família determinarão quem pode atribuir, reivindicar, editar ou concluir ordens.
 
-A regra exata para múltiplos responsáveis simultâneos, ajuda de outros membros e reatribuição ainda será detalhada.
+O responsável da ordem é distinto da pessoa que efetivamente registra a conclusão. A possibilidade de colaboração/ajuda de outros membros e as regras de reatribuição ainda serão detalhadas.
 
 ## 4. Recorrência: calendário fixo
 
@@ -153,8 +157,8 @@ Priorizar um fluxo doméstico completo e simples:
 2. Cadastrar membros e seus papéis.
 3. Criar espaços de trabalho da família.
 4. Cadastrar tarefas, recorrentes ou pontuais, dentro dos espaços.
-5. Gerar ordens de serviço automaticamente conforme a recorrência.
-6. Atribuir ordens a um membro ou deixá-las disponíveis para reivindicação.
+5. Gerar uma ordem de serviço independente para cada tarefa em cada data prevista, conforme a recorrência.
+6. Atribuir cada ordem a um membro ou deixá-la disponível para reivindicação.
 7. Registrar conclusão e quem efetivamente executou.
 8. Consultar calendário e histórico por tarefa, espaço e família.
 9. Visualizar a distribuição básica de tarefas entre os membros.
@@ -179,12 +183,12 @@ Este mapeamento é uma direção de domínio, não uma instrução para renomear
 | Workspace Member | Rever sua responsabilidade à luz de Família e Membro da família |
 | Task | Manter como Tarefa |
 | Scheduling | Manter como programação/recorrência da tarefa |
-| Occurrence | Evoluir conceitualmente para Ordem de serviço |
+| Occurrence | Eliminar como entidade intermediária; sua responsabilidade passa diretamente para WorkOrder |
 | Assignment | Incorporar ao ciclo da Ordem de serviço |
 | Execution | Incorporar ao ciclo da Ordem de serviço |
 | Audit | Manter para registrar ações relevantes |
 
-Antes de qualquer alteração estrutural, analisar modelos, chaves estrangeiras, serviços, views, formulários, URLs, templates, permissões, testes, migrações e dados existentes. Priorizar migração compatível e preservação do histórico.
+Antes de qualquer alteração estrutural, analisar modelos, chaves estrangeiras, serviços, views, formulários, URLs, templates, permissões, testes e migrações. **O projeto ainda não possui uso real nem dados de produção que precisem ser preservados.** Durante esta fase, modelos e migrações antigas podem ser substituídos, simplificados ou removidos quando necessário, sem exigir compatibilidade ou migração dos dados de desenvolvimento. A implementação deve deixar o esquema e as migrações iniciais coerentes com o novo domínio.
 
 ## 8. Questões ainda abertas
 
@@ -195,7 +199,7 @@ Os pontos abaixo **não estão decididos** e devem ser discutidos antes de fecha
 3. Crianças: se terão login próprio, perfil supervisionado ou outra forma de participação.
 4. Multiplicidade: se um usuário poderá participar de mais de uma família.
 5. **Acesso a workspaces — DECIDIDO:** todos os membros da família têm acesso e podem visualizar todos os espaços de trabalho. As ações disponíveis em cada espaço serão controladas pelo papel familiar. A matriz de permissões ainda precisa ser definida.
-6. Ordens de serviço: permitir um responsável por ordem ou múltiplos responsáveis; regras de reatribuição e colaboração.
+6. Ordens de serviço: um responsável atual por ordem está definido; faltam detalhar reatribuição e colaboração/ajuda de outros membros.
 7. Estados: definir o ciclo mínimo (por exemplo, disponível, atribuída/em andamento e concluída) e o tratamento de cancelamentos.
 8. Conclusão: definir se observação, horário e anexo serão obrigatórios ou opcionais.
 9. Recorrência: revisar as regras de calendário mensal, semanal e quinzenal, incluindo início, fim, alterações e geração futura.
