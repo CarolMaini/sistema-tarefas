@@ -1,29 +1,62 @@
-# Authorization
+# Autorização
 
-All workspace operations require an authenticated user and enforce access on the server. An active workspace membership is required unless the user is the workspace owner. Inactive workspaces and inactive memberships do not grant access.
+**Status:** as regras descritas na primeira seção representam a implementação legada identificada na análise de 2026-11-30. A matriz familiar aprovada é a direção-alvo para a refatoração. Não implementar novas funcionalidades tomando os papéis locais antigos como referência.
 
-## Workspace roles
+## 1. Implementação atual (legada)
 
-| Operation | Owner | Manager | Collaborator | Reader |
-|---|---:|---:|---:|---:|
-| View workspace and its tasks/occurrences | Yes | Yes | Yes | Yes |
-| Add an existing active account as a member | Yes | Yes | No | No |
-| Remove/deactivate a member | Yes | Yes | No | No |
-| Create tasks and recurrence rules | Yes | Yes | Yes | No |
-| Assign an occurrence to an eligible workspace member | Yes | Yes | Yes | No |
-| Register execution for own assignment | Yes, if assigned | Yes, if assigned | Yes, if assigned | Yes, if assigned |
-| Complete own assignment after registering execution | Yes, if assigned | Yes, if assigned | Yes, if assigned | Yes, if assigned |
+O código atual exige usuário autenticado e membership ativo no Workspace, salvo quando o usuário é proprietário. Workspaces e memberships inativos não concedem acesso.
 
-The role checks are implemented by `Workspace.can_view()`, `Workspace.can_manage_space()` and `Workspace.can_create_tasks()`. The owner has the same task-creation and assignment capabilities as a manager, while retaining ownership-specific controls.
+Os papéis locais existentes são Owner, Manager, Collaborator e Reader. As verificações são concentradas em métodos de Workspace, como can_view(), can_manage_space() e can_create_tasks().
 
-## Membership management
+A implementação atual permite que Owner/Manager gerenciem membros, e que Owner/Manager/Collaborator criem tarefas e atribuam ocorrências. A execução é vinculada à própria atribuição: o usuário registra e conclui sua própria atribuição após registrar execução.
 
-Only the workspace owner or an active manager may add an existing active account or deactivate a member. New memberships receive the collaborator role. Existing memberships, including inactive ones, are not duplicated or silently reactivated by the add-member action. Deactivation preserves membership history and records an audit event; the workspace owner cannot be removed.
+Essas regras são incompatíveis com o modelo familiar aprovado e serão substituídas. O detalhamento técnico legado está no [diagnóstico técnico](refactoring-assessment.md).
 
-## Occurrence assignment and execution
+## 2. Modelo familiar aprovado
 
-The owner, an active manager or an active collaborator may assign an occurrence to the workspace owner or an active member. Readers and inactive members cannot assign occurrences. The server validates both the actor's permission and the assignee's eligibility; HTML form options are not a security boundary.
+- A Família é a referência de pertencimento e autorização.
+- Todos os membros visualizam todos os Workspaces da família.
+- Não haverá membership nem restrição de visibilidade individual por Workspace como regra padrão.
+- Ações são determinadas pelo papel familiar: Administrador, Adulto ou Criança.
+- Permissões não definidas permanecem restritas por padrão.
+- A autorização deve ser validada no servidor em todos os endpoints, inclusive POST e download de anexos.
 
-A user may register execution only for their own pending assignment. An assignment can be completed only by its assignee and only after at least one execution record exists. Completed or cancelled assignments cannot be completed again.
+### Matriz de permissões aprovada
 
-This document describes the current implemented workspace authorization rules. Any new operation must define and enforce its own workspace permission boundary and add regression tests for allowed and denied roles.
+| Ação | Administrador | Adulto | Criança |
+|---|---:|---:|---:|
+| Administrar membros | Sim | Não | Não |
+| Visualizar membros | Sim | Sim | Sim |
+| Criar espaços | Sim | Sim | Não |
+| Editar espaços | Sim | Sim | Não |
+| Excluir espaços | Sim | Não | Não |
+| Visualizar espaços e tarefas | Sim | Sim | Sim |
+| Criar tarefas | Sim | Sim | Não |
+| Editar tarefas | Sim | Sim | Não |
+| Excluir tarefas | Sim | Não | Não |
+| Atribuir tarefas/ordens | Sim | Sim | Não |
+| Reivindicar ordem disponível | Sim | Sim | Sim |
+| Registrar conclusão | Qualquer ordem | Qualquer ordem | Apenas ordem atribuída/reivindicada pela própria criança |
+
+A distinção entre responsável atual e executor deve ser preservada. A permissão para registrar conclusão não significa que a pessoa precise ser o responsável atual, exceto a restrição explicitamente aprovada para Criança.
+
+## 3. Regras de participação familiar
+
+- Quem cria uma Família torna-se seu primeiro Administrador.
+- Administradores podem adicionar membros e definir seus papéis por convite.
+- Toda Família deve manter pelo menos um Administrador.
+- Uma conta pode participar de várias famílias, com papel independente em cada uma.
+- Crianças precisam de conta/e-mail próprio.
+- Convites devem permitir criação de conta ou associação de conta existente, possuir validade e poder ser cancelados ou reenviados por Administradores.
+
+A duração exata do convite e alguns detalhes do ciclo de convite ainda precisam ser definidos antes da implementação correspondente.
+
+## 4. Requisitos de segurança para a implementação
+
+- Validar autenticação, participação na família e papel no servidor em cada operação.
+- Não confiar em opções de formulário, botões ocultos ou dados enviados pelo cliente como controle de acesso.
+- Validar downloads de anexos com a mesma fronteira de autorização.
+- Cobrir cenários permitidos e negados com testes por papel.
+- Preservar a regra de pelo menos um Administrador em operações concorrentes e transacionais.
+
+Para a visão funcional completa, consulte [Direção do produto](product-direction.md). Para a fotografia técnica do modelo antigo e o plano de substituição, consulte [Diagnóstico técnico](refactoring-assessment.md).
