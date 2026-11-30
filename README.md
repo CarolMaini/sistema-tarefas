@@ -1,8 +1,12 @@
 # Organizador
 
-**Uma plataforma web para organizar atividades, planejar rotinas, colaborar em espaços compartilhados e acompanhar a execução do trabalho.**
+**Uma plataforma doméstica para organizar as rotinas da família, compartilhar responsabilidades e acompanhar o que precisa ser feito em cada espaço de trabalho.**
 
-O Organizador é um projeto autoral em desenvolvimento, criado para ir além de uma lista convencional de tarefas. A aplicação permite estruturar atividades individuais e compartilhadas, definir responsabilidades, planejar recorrências e registrar a execução das atividades.
+O Organizador é um projeto autoral em desenvolvimento, criado para ajudar famílias a planejar atividades da casa, distribuir tarefas entre adultos e crianças e acompanhar sua execução. As tarefas podem ser pontuais ou recorrentes, com geração de ordens de serviço em datas previstas e registro de quem ficou responsável e de quem efetivamente realizou a atividade.
+
+O produto tem foco doméstico e familiar. Não pretende ser um sistema profissional/industrial de gestão de manutenção.
+
+> **Direção atual do produto:** consulte [docs/product-direction.md](docs/product-direction.md) antes de propor ou implementar mudanças funcionais. O documento registra os conceitos e decisões aprovados em 30/11/2026, além das questões que ainda precisam ser definidas. O `spec.md` atual é uma especificação anterior e ainda precisa ser consolidado com essa direção; em caso de conflito conceitual, não o utilize isoladamente como fonte de requisitos.
 
 🪧 **Vitrine.Dev** | 
 --- | ---
@@ -19,14 +23,13 @@ O projeto está em desenvolvimento incremental. Os itens abaixo distinguem funci
 |---|---|
 | Cadastro, autenticação por e-mail e senha e redefinição de senha | Implementada |
 | Login social com Google | Configurado; depende de credenciais OAuth e homologação |
-| Espaços de trabalho, membros e papéis | Parcialmente implementada |
-| Criação de atividades e atribuição de responsáveis às ocorrências | Parcialmente implementada |
-| Recorrências semanais, quinzenais e mensais | Implementada no código; critérios de aceite ainda precisam de validação completa |
+| Espaços de trabalho, membros e papéis | Parcialmente implementada; o modelo familiar está em definição |
+| Criação de tarefas e atribuição de responsáveis às ocorrências | Parcialmente implementada; o domínio de ordem de serviço será consolidado |
+| Recorrências semanais, quinzenais e mensais | Implementada no código; regras finais de calendário fixo precisam ser confrontadas com a implementação |
 | Geração de ocorrências e calendário mensal | Implementada no código; validação funcional em andamento |
 | Registro de execução, horários, comentários e anexos | Parcialmente implementada |
 | Auditoria de alterações | Parcialmente implementada |
 | Central de notificações e envio assíncrono de e-mails | Planejada |
-| Demonstração pública no Render (branch `render`) | Publicada; ambiente demonstrativo, não destinado a dados reais |
 
 ## 🚀 Demonstração pública
 
@@ -55,9 +58,9 @@ A arquitetura segue o modelo de monólito modular Django, com separação de res
 
 - `accounts`: identidade e autenticação.
 - `access`: permissões e controle de acesso.
-- `workspaces`: espaços de trabalho, membros e papéis.
-- `tasks`: atividades e atribuições.
-- `scheduling`: recorrências, ocorrências e calendário.
+- `workspaces`: espaços de trabalho.
+- `tasks`: tarefas.
+- `scheduling`: recorrências e ocorrências (conceito atual em transição para ordens de serviço).
 - `notifications`: notificações.
 - `audit`: registros de auditoria.
 - `dashboard`: visão geral e acompanhamento.
@@ -67,14 +70,14 @@ A arquitetura segue o modelo de monólito modular Django, com separação de res
 Além das telas e dos fluxos de organização, o projeto inclui decisões de engenharia que podem ser exploradas no código e nos testes automatizados:
 
 - **Recorrências idempotentes:** geração de ocorrências semanais, quinzenais e mensais, com proteção contra duplicidade e cobertura de limites de calendário, incluindo virada de ano e ano bissexto.
-- **Regras de autorização por espaço:** validação de pertencimento e papel do usuário, com bloqueio de acesso e atribuições para contas inativas.
+- **Regras de autorização por espaço:** validação de pertencimento e papel do usuário, com bloqueio de acesso e atribuições para contas inativas. Essas regras descrevem o modelo atual e serão revistas com a introdução da organização familiar.
 - **Execução rastreável:** registro de execuções por responsável, preservação do histórico e eventos de auditoria em operações relevantes.
 - **Validação de arquivos:** restrição de formatos e tamanho dos anexos, nomes de armazenamento aleatórios e download protegido por autenticação e autorização.
 - **Validação no nível do modelo:** regras de integridade executadas também em gravações diretas pelo ORM, com testes para cenários inválidos e legados.
 - **Integração contínua:** GitHub Actions executa Ruff, verificações do Django, validação das configurações de produção, conferência de migrações, testes automatizados, build Docker e smoke test do container.
 - **Manutenção de dependências:** Dependabot configurado para verificações semanais de Python, Docker e GitHub Actions.
 
-Consulte [docs/architecture.md](docs/architecture.md), [docs/security.md](docs/security.md) e [docs/authorization.md](docs/authorization.md) para conhecer a arquitetura, os controles e as decisões técnicas. Os detalhes de implementação e os respectivos testes estão disponíveis nas pastas `src/apps/`.
+Consulte [docs/product-direction.md](docs/product-direction.md) para a direção funcional e [docs/architecture.md](docs/architecture.md), [docs/security.md](docs/security.md) e [docs/authorization.md](docs/authorization.md) para conhecer a arquitetura, os controles e as decisões técnicas atuais.
 
 > Os itens acima descrevem mecanismos presentes no código e cobertos por verificações automatizadas; não significam que a aplicação esteja hospedada ou homologada como serviço de produção.
 
@@ -166,7 +169,10 @@ Para habilitar o login com Google, configure `GOOGLE_OAUTH_CLIENT_ID` e `GOOGLE_
 
 ## 📚 Documentação e próximos passos
 
-O arquivo [spec.md](spec.md) é a fonte de verdade dos requisitos funcionais, regras de negócio, critérios de aceite, decisões técnicas e planejamento das fases. A pasta `docs/` contém documentação operacional complementar.
+- [Direção do produto e conceitos de domínio](docs/product-direction.md): referência funcional atual, decisões aprovadas e questões em aberto.
+- [Constitution do Spec Kit](.specify/memory/constitution.md): princípios obrigatórios de produto e engenharia.
+- [Especificação anterior](spec.md): documento legado que será revisado e consolidado com a direção atual.
+- A pasta `docs/` contém documentação técnica e operacional complementar.
 
 A demonstração pública está disponível no Render, enquanto a preparação para uma operação de produção com dados reais continua sujeita a validações funcionais e operacionais, revisão de segurança, monitoramento e testes de restauração de backups. Funcionalidades identificadas como parciais ou planejadas não devem ser consideradas integralmente disponíveis.
 
