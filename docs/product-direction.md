@@ -40,7 +40,7 @@ A manutenção preventiva doméstica é um caso de uso importante, mas o produto
 
 A Família é a organização principal do sistema. Ela reúne os membros da casa e é proprietária dos espaços de trabalho.
 
-A direção acordada é que os membros da família tenham acesso aos espaços e às tarefas da família, respeitando os papéis e permissões definidos para cada membro. O modelo detalhado de papéis e permissões ainda será especificado.
+**Decisão aprovada: opção A — uma família, vários espaços compartilhados.** Todos os espaços de trabalho pertencem à família e todos os membros da família têm acesso a todos eles. Não haverá uma lista independente de membros/autorização por workspace como regra padrão. As permissões de cada pessoa serão determinadas pelo seu papel na família: o acesso aos espaços é compartilhado, mas as ações que cada membro pode realizar continuam sujeitas ao seu papel. A matriz detalhada de papéis e permissões ainda será especificada.
 
 A família não deve ser confundida com um workspace. Um usuário poderá estar associado a uma família; a possibilidade de um usuário participar de mais de uma família ainda precisa ser decidida.
 
@@ -66,7 +66,7 @@ Um espaço de trabalho organiza tarefas de um contexto da vida doméstica, por e
 
 Um workspace não representa necessariamente um bem físico. Pode representar um ambiente, uma área, uma rotina ou outro contexto útil à família.
 
-Os workspaces pertencem à família. A direção atual é que os membros da família tenham acesso aos espaços, com ações permitidas conforme seus papéis. Não criar listas independentes de membros por workspace como regra central sem antes revisar o modelo de família.
+Os workspaces pertencem à família e são compartilhados com todos os membros dela. **Todo membro da família pode visualizar e acessar todos os workspaces.** O que cada pessoa pode criar, editar, excluir, atribuir ou concluir será controlado pelo papel familiar, não por uma associação individual a cada workspace. Não implementar listas independentes de membros por workspace nem restrições de visibilidade por workspace.
 
 ### 3.4 Tarefa (Task)
 
@@ -194,7 +194,7 @@ Os pontos abaixo **não estão decididos** e devem ser discutidos antes de fecha
 2. Cadastro e convite: como criar a família, convidar membros e associar contas existentes.
 3. Crianças: se terão login próprio, perfil supervisionado ou outra forma de participação.
 4. Multiplicidade: se um usuário poderá participar de mais de uma família.
-5. Acesso a workspaces: confirmar se todos os membros sempre visualizam todos os espaços e quais ações podem ser restringidas por papel.
+5. **Acesso a workspaces — DECIDIDO:** todos os membros da família têm acesso e podem visualizar todos os espaços de trabalho. As ações disponíveis em cada espaço serão controladas pelo papel familiar. A matriz de permissões ainda precisa ser definida.
 6. Ordens de serviço: permitir um responsável por ordem ou múltiplos responsáveis; regras de reatribuição e colaboração.
 7. Estados: definir o ciclo mínimo (por exemplo, disponível, atribuída/em andamento e concluída) e o tratamento de cancelamentos.
 8. Conclusão: definir se observação, horário e anexo serão obrigatórios ou opcionais.
