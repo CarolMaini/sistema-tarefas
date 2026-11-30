@@ -1,6 +1,6 @@
 <!--
 Sync Impact Report
-- Version change: 2.0.0 -> 2.1.0 (MINOR: clarify direct WorkOrder lifecycle and pre-launch schema replacement)
+- Version change: 2.1.0 -> 2.2.0 (MINOR: define family roles, membership, invitations, cascade policy, WorkOrder states and recurrence frequencies)
 - Modified principles: product scope, family organization, task/occurrence lifecycle, recurrence semantics
 - Sections added: domestic/family-first product principle; inclusive participation and fair distribution
 - Sections removed: none; previous task-centric assumptions are superseded where they conflict with the approved product direction
@@ -27,15 +27,22 @@ Sync Impact Report
 
 ### III. Recorrência e integridade
 - O planejamento MUST suportar visões semanais e mensais.
-- Recorrências MUST suportar, no mínimo, frequências semanais, quinzenais e mensais, conforme regras funcionais aprovadas.
+- Recorrências MUST suportar frequências diárias, semanais, mensais e anuais na primeira versão, conforme regras funcionais aprovadas.
 - A recorrência MUST seguir calendário fixo ancorado na programação original; a conclusão atrasada de uma ordem MUST NOT deslocar a próxima data prevista.
 - A geração de ordens de serviço MUST ser idempotente e evitar duplicidades; uma tarefa MUST gerar no máximo uma ordem para cada data prevista.
 - Operações que dependam de múltiplas alterações MUST preservar a integridade dos dados e utilizar transações.
 - A reivindicação de uma ordem sem responsável MUST ser atômica, impedindo que duas pessoas a assumam simultaneamente.
+- O ciclo inicial de uma ordem MUST utilizar os estados Disponível, Atribuída, Concluída e Cancelada. Um estado separado de Em andamento MUST NOT ser introduzido sem necessidade aprovada.
 
 ### IV. Família, participação e autorização
 - A Família MUST ser a referência principal de pertencimento e autorização para seus espaços de trabalho e tarefas.
 - Todos os membros da família MUST ter acesso e visibilidade a todos os workspaces da família (modelo: uma família, vários espaços compartilhados). MUST NOT haver associação ou restrição de visibilidade por workspace como regra padrão. As ações permitidas em cada workspace MUST ser determinadas pelo papel do membro na família. A matriz exata de papéis e permissões MUST ser especificada antes de implementação.
+- A família MUST ter os papéis Administrador, Adulto e Criança. As permissões aprovadas MUST ser respeitadas; permissões ainda não definidas MUST permanecer restritas por padrão.
+- O usuário que criar uma família MUST tornar-se seu primeiro Administrador. Administradores MUST poder adicionar membros e atribuir papéis. Toda família MUST manter pelo menos um Administrador.
+- Uma conta MUST poder participar de várias famílias, com papel independente em cada participação.
+- Crianças MUST possuir e-mail e conta própria para acessar o sistema, com permissões limitadas pelo papel Criança.
+- Convites MUST ser enviados por e-mail, permitir criação de conta ou associação de conta existente, possuir prazo de validade e poder ser cancelados ou reenviados por Administradores.
+- A exclusão de uma família MUST remover em cascata os dados pertencentes exclusivamente a ela nesta fase inicial; MUST NOT excluir a conta global de um usuário que possa participar de outras famílias. Essa política é provisória e poderá ser reavaliada antes do uso real.
 - A participação de crianças MUST ser suportada com permissões adequadas e supervisão compatível com as decisões de produto.
 - Autenticação e autorização MUST ser verificadas no servidor, sob o princípio do menor privilégio.
 - O sistema MUST usar um modelo de usuário próprio baseado em `AbstractUser`.
@@ -71,4 +78,4 @@ Esta Constitution define os princípios obrigatórios do projeto. Alterações M
 
 As versões MUST seguir SemVer: MAJOR para redefinições incompatíveis de princípios; MINOR para novos princípios ou expansão material; PATCH para esclarecimentos sem alteração semântica. Alterações incompatíveis MUST registrar seus impactos e a migração necessária.
 
-**Versão**: 2.1.0 | **Ratificada**: TODO(RATIFICATION_DATE): confirmar a data original de adoção | **Última alteração**: 2026-11-30
+**Versão**: 2.2.0 | **Ratificada**: TODO(RATIFICATION_DATE): confirmar a data original de adoção | **Última alteração**: 2026-11-30
