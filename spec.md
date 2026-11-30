@@ -1,3 +1,5 @@
+> **AVISO DE ATUALIZAÇÃO FUNCIONAL (30/11/2026):** esta especificação foi escrita antes da redefinição do produto para organização doméstica e familiar. Ela ainda contém requisitos e conceitos que podem conflitar com a direção atual. Consulte primeiro [docs/product-direction.md](docs/product-direction.md) e [.specify/memory/constitution.md](.specify/memory/constitution.md). Até a revisão integral deste arquivo, não implemente requisitos conflitantes deste documento sem confirmação explícita. O conteúdo abaixo é referência histórica/técnica e deverá ser consolidado.
+
 # Especificação técnica definitiva — Organizador de Tarefas
 
 Versão 1.0 · Documento de referência para desenvolvimento com Python, Django e GitHub Copilot
