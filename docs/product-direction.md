@@ -40,15 +40,17 @@ A manutenção preventiva doméstica é um caso de uso importante, mas o produto
 
 A Família é a organização principal do sistema. Ela reúne os membros da casa e é proprietária dos espaços de trabalho.
 
-**Decisão aprovada: opção A — uma família, vários espaços compartilhados.** Todos os espaços de trabalho pertencem à família e todos os membros da família têm acesso a todos eles. Não haverá uma lista independente de membros/autorização por workspace como regra padrão. As permissões de cada pessoa serão determinadas pelo seu papel na família: o acesso aos espaços é compartilhado, mas as ações que cada membro pode realizar continuam sujeitas ao seu papel. A matriz detalhada de papéis e permissões ainda será especificada.
+**Decisão aprovada: uma família, vários espaços compartilhados.** Todos os espaços de trabalho pertencem à família e todos os seus membros podem visualizar todos eles. Não haverá associação ou restrição de visibilidade individual por workspace como regra padrão. As ações disponíveis são determinadas pelo papel do membro na família.
 
-A família não deve ser confundida com um workspace. Um usuário poderá estar associado a uma família; a possibilidade de um usuário participar de mais de uma família ainda precisa ser decidida.
+Um usuário pode participar de várias famílias. Sua participação e seu papel são independentes em cada família. A família é criada por um usuário, que se torna automaticamente seu primeiro Administrador. Administradores podem adicionar membros e atribuir a cada um o papel de Administrador, Adulto ou Criança. Toda família deve manter pelo menos um Administrador; o último Administrador não pode sair, ser removido ou perder esse papel antes que outro membro seja promovido.
+
+A exclusão de uma família deve, nesta fase inicial, remover em cascata os dados pertencentes exclusivamente àquela família, incluindo membros/participações, convites, espaços, tarefas e ordens de serviço. Como uma conta pode participar de várias famílias, a exclusão de uma família não deve excluir a conta global do usuário nem seus dados pertencentes a outras famílias. Essa política é provisória e poderá ser reavaliada antes de uso real.
 
 ### 3.2 Membro da família
 
-Representa uma pessoa que participa da organização familiar. Cada membro possui um papel que determina quais ações pode realizar.
+Representa uma pessoa que participa da organização familiar. Cada participação possui um papel independente: Administrador, Adulto ou Criança. Uma mesma conta pode participar de várias famílias com papéis diferentes.
 
-O sistema deve contemplar a participação de crianças. A experiência e as permissões infantis devem ser adequadas à idade e à supervisão familiar. Não presumir que toda criança terá uma conta independente ou as mesmas permissões de um adulto; esse fluxo ainda será definido.
+Crianças devem possuir e-mail e conta própria para acessar o sistema. Elas participam como membros com papel Criança e permissões limitadas. Não está previsto, neste momento, um perfil infantil sem conta.
 
 ### 3.3 Espaço de trabalho (Workspace)
 
@@ -121,11 +123,21 @@ No mínimo, deverá representar:
 - A reivindicação deve ser atômica no banco de dados para impedir que duas pessoas assumam a mesma ordem simultaneamente.
 - Os papéis da família determinarão quem pode atribuir, reivindicar, editar ou concluir ordens.
 
-O responsável da ordem é distinto da pessoa que efetivamente registra a conclusão. A possibilidade de colaboração/ajuda de outros membros e as regras de reatribuição ainda serão detalhadas.
+O responsável da ordem é distinto da pessoa que efetivamente registra a conclusão. O fluxo inicial deve permanecer simples; regras mais detalhadas de colaboração e reatribuição poderão ser refinadas posteriormente.
+
+#### Estados iniciais da ordem
+
+A primeira versão utilizará quatro estados:
+- **Disponível:** ordem gerada sem responsável atual.
+- **Atribuída:** possui responsável, mas ainda não foi concluída.
+- **Concluída:** execução registrada.
+- **Cancelada:** não deverá mais ser executada.
+
+Não haverá estado separado de Em andamento inicialmente; uma ordem pode permanecer Atribuída durante sua execução.
 
 ## 4. Recorrência: calendário fixo
 
-**Decisão aprovada:** a recorrência seguirá um calendário fixo, ancorado na programação original, e não será recalculada a partir da data real de conclusão.
+**Decisões aprovadas:** a recorrência seguirá um calendário fixo, ancorado na programação original, e não será recalculada a partir da data real de conclusão. As frequências iniciais serão diária, semanal, mensal e anual.
 
 Exemplo:
 - frequência: a cada 15 dias;
@@ -133,7 +145,7 @@ Exemplo:
 - conclusão atrasada: 05/12;
 - próxima data prevista: 16/12, mantendo o calendário original.
 
-Atrasos não devem deslocar indefinidamente a programação preventiva. As regras detalhadas de frequência semanal, quinzenal e mensal, inclusive comportamento de datas e dias da semana, precisam ser revisadas para garantir que a implementação atual corresponda à intenção do produto.
+Atrasos não devem deslocar indefinidamente a programação. Os detalhes de intervalos, dias da semana, datas mensais (incluindo meses sem o dia selecionado), anos bissextos, início, término e alterações de uma regra ainda deverão ser especificados.
 
 ## 5. Distribuição de responsabilidades
 
@@ -190,21 +202,48 @@ Este mapeamento é uma direção de domínio, não uma instrução para renomear
 
 Antes de qualquer alteração estrutural, analisar modelos, chaves estrangeiras, serviços, views, formulários, URLs, templates, permissões, testes e migrações. **O projeto ainda não possui uso real nem dados de produção que precisem ser preservados.** Durante esta fase, modelos e migrações antigas podem ser substituídos, simplificados ou removidos quando necessário, sem exigir compatibilidade ou migração dos dados de desenvolvimento. A implementação deve deixar o esquema e as migrações iniciais coerentes com o novo domínio.
 
-## 8. Questões ainda abertas
+## 8. Papéis, permissões e decisões ainda abertas
 
-Os pontos abaixo **não estão decididos** e devem ser discutidos antes de fechar a especificação funcional:
+### 8.1 Papéis e permissões aprovados
 
-1. Papéis da família: nomes, permissões e diferenças entre responsáveis adultos, adultos e crianças.
-2. Cadastro e convite: como criar a família, convidar membros e associar contas existentes.
-3. Crianças: se terão login próprio, perfil supervisionado ou outra forma de participação.
-4. Multiplicidade: se um usuário poderá participar de mais de uma família.
-5. **Acesso a workspaces — DECIDIDO:** todos os membros da família têm acesso e podem visualizar todos os espaços de trabalho. As ações disponíveis em cada espaço serão controladas pelo papel familiar. A matriz de permissões ainda precisa ser definida.
-6. Ordens de serviço: um responsável atual por ordem está definido; faltam detalhar reatribuição e colaboração/ajuda de outros membros.
-7. Estados: definir o ciclo mínimo (por exemplo, disponível, atribuída/em andamento e concluída) e o tratamento de cancelamentos.
-8. Conclusão: definir se observação, horário e anexo serão obrigatórios ou opcionais.
-9. Recorrência: revisar as regras de calendário mensal, semanal e quinzenal, incluindo início, fim, alterações e geração futura.
-10. Distribuição justa: decidir quais indicadores entram na primeira versão e se haverá estimativa de esforço/duração.
-11. Calendário: confirmar os comportamentos e filtros das visões semanal e mensal.
+A família terá três papéis:
+
+| Ação | Administrador | Adulto | Criança |
+|---|---|---|---|
+| Visualizar membros | Sim | Sim | Sim |
+| Adicionar, editar/remover membros e alterar papéis | Sim | Não | Não |
+| Criar espaços | Sim | Sim | Não |
+| Editar espaços | Sim | Sim | Não |
+| Excluir espaços | Sim | Não | Não |
+| Visualizar espaços e tarefas | Sim | Sim | Sim |
+| Criar tarefas | Sim | Sim | Não |
+| Editar tarefas | Sim | Sim | Não |
+| Excluir tarefas | Sim | Não | Não |
+| Atribuir tarefas/ordens a membros | Sim | Sim | Não |
+| Reivindicar ordem disponível | Sim | Sim | Sim |
+| Registrar conclusão | Qualquer ordem | Qualquer ordem | Apenas ordem atribuída/reivindicada pela própria criança |
+
+Responsável designado e executor efetivo devem permanecer conceitos distintos. Crianças não podem editar tarefas após a criação. Adultos e Administradores podem editar tarefas. Permissões ainda não especificadas devem permanecer restritas por padrão e só ser ampliadas mediante decisão explícita.
+
+### 8.2 Criação da família, membros e convites
+
+- O usuário que cria a família torna-se seu primeiro Administrador.
+- Administradores adicionam membros informando nome, e-mail e papel.
+- O sistema envia convite por e-mail. O convidado pode criar uma conta ou associar uma conta existente.
+- Crianças também precisam de e-mail e conta própria para acessar o sistema.
+- Convites pendentes podem ser cancelados e reenviados por Administradores e possuem prazo de validade. A duração exata desse prazo ainda será definida.
+- Uma conta pode participar de várias famílias, com papel independente em cada uma.
+- Toda família deve ter pelo menos um Administrador.
+
+### 8.3 Pontos ainda abertos
+
+1. Duração exata do prazo de validade dos convites e comportamento de convites para e-mails já associados a uma conta.
+2. Detalhes de reatribuição de ordens e colaboração de outros membros.
+3. Se observações, horários e anexos de conclusão serão obrigatórios ou opcionais.
+4. Indicadores iniciais de distribuição justa e eventual estimativa de esforço/duração.
+5. Comportamentos e filtros das visões semanal e mensal do calendário.
+6. Regras detalhadas de recorrência: intervalos, seleção de dias, datas inexistentes em determinados meses, ano bissexto, início, término, alterações e geração futura.
+7. Regras para alteração ou exclusão de uma tarefa que já tenha ordens geradas.
 
 Não tomar decisões sobre esses itens por inferência durante a implementação. Registrar novas decisões neste documento e depois consolidá-las em `spec.md`.
 
