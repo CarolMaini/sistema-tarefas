@@ -6,7 +6,7 @@ O Organizador é um projeto autoral em desenvolvimento, criado para ajudar famí
 
 O produto tem foco doméstico e familiar. Não pretende ser um sistema profissional/industrial de gestão de manutenção.
 
-> **Direção atual do produto:** consulte [docs/product-direction.md](docs/product-direction.md) antes de propor ou implementar mudanças funcionais. O documento registra os conceitos e decisões aprovados em 30/11/2026, além das questões que ainda precisam ser definidas. O `spec.md` atual é uma especificação anterior e ainda precisa ser consolidado com essa direção; em caso de conflito conceitual, não o utilize isoladamente como fonte de requisitos.
+> **Direção atual do produto:** consulte [docs/product-direction.md](docs/product-direction.md) antes de propor ou implementar mudanças funcionais. O documento registra os conceitos e decisões aprovados em 30/11/2026, incluindo uma ordem de serviço por tarefa e data prevista, além das questões que ainda precisam ser definidas. O `spec.md` atual é uma especificação anterior e ainda precisa ser consolidado com essa direção; em caso de conflito conceitual, não o utilize isoladamente como fonte de requisitos.
 
 🪧 **Vitrine.Dev** | 
 --- | ---
@@ -26,7 +26,7 @@ O projeto está em desenvolvimento incremental. Os itens abaixo distinguem funci
 | Espaços de trabalho, membros e papéis | Parcialmente implementada; o modelo familiar está em definição |
 | Criação de tarefas e atribuição de responsáveis às ocorrências | Parcialmente implementada; o domínio de ordem de serviço será consolidado |
 | Recorrências semanais, quinzenais e mensais | Implementada no código; regras finais de calendário fixo precisam ser confrontadas com a implementação |
-| Geração de ocorrências e calendário mensal | Implementada no código; validação funcional em andamento |
+| Geração de ordens de serviço e calendário mensal | Implementada no código; validação funcional em andamento |
 | Registro de execução, horários, comentários e anexos | Parcialmente implementada |
 | Auditoria de alterações | Parcialmente implementada |
 | Central de notificações e envio assíncrono de e-mails | Planejada |
@@ -60,7 +60,7 @@ A arquitetura segue o modelo de monólito modular Django, com separação de res
 - `access`: permissões e controle de acesso.
 - `workspaces`: espaços de trabalho.
 - `tasks`: tarefas.
-- `scheduling`: recorrências e ocorrências (conceito atual em transição para ordens de serviço).
+- `scheduling`: recorrências e geração de ordens de serviço (uma por tarefa e data prevista).
 - `notifications`: notificações.
 - `audit`: registros de auditoria.
 - `dashboard`: visão geral e acompanhamento.
@@ -69,7 +69,7 @@ A arquitetura segue o modelo de monólito modular Django, com separação de res
 
 Além das telas e dos fluxos de organização, o projeto inclui decisões de engenharia que podem ser exploradas no código e nos testes automatizados:
 
-- **Recorrências idempotentes:** geração de ocorrências semanais, quinzenais e mensais, com proteção contra duplicidade e cobertura de limites de calendário, incluindo virada de ano e ano bissexto.
+- **Recorrências idempotentes:** geração de ordens de serviço semanais, quinzenais e mensais, com proteção contra duplicidade e cobertura de limites de calendário, incluindo virada de ano e ano bissexto.
 - **Regras de autorização por espaço:** validação de pertencimento e papel do usuário, com bloqueio de acesso e atribuições para contas inativas. Essas regras descrevem o modelo atual e serão revistas com a introdução da organização familiar.
 - **Execução rastreável:** registro de execuções por responsável, preservação do histórico e eventos de auditoria em operações relevantes.
 - **Validação de arquivos:** restrição de formatos e tamanho dos anexos, nomes de armazenamento aleatórios e download protegido por autenticação e autorização.
