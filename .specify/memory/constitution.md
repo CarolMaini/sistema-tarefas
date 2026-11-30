@@ -34,7 +34,7 @@ Sync Impact Report
 
 ### IV. Família, participação e autorização
 - A Família MUST ser a referência principal de pertencimento e autorização para seus espaços de trabalho e tarefas.
-- A direção do produto é permitir que membros da família acessem os espaços familiares conforme seus papéis; a matriz exata de papéis e permissões MUST ser especificada antes de implementação.
+- Todos os membros da família MUST ter acesso e visibilidade a todos os workspaces da família (modelo: uma família, vários espaços compartilhados). MUST NOT haver associação ou restrição de visibilidade por workspace como regra padrão. As ações permitidas em cada workspace MUST ser determinadas pelo papel do membro na família. A matriz exata de papéis e permissões MUST ser especificada antes de implementação.
 - A participação de crianças MUST ser suportada com permissões adequadas e supervisão compatível com as decisões de produto.
 - Autenticação e autorização MUST ser verificadas no servidor, sob o princípio do menor privilégio.
 - O sistema MUST usar um modelo de usuário próprio baseado em `AbstractUser`.
