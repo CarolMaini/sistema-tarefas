@@ -6,7 +6,7 @@ O Organizador é um projeto autoral em desenvolvimento, criado para ajudar famí
 
 O produto tem foco doméstico e familiar. Não pretende ser um sistema profissional/industrial de gestão de manutenção.
 
-> **Direção atual do produto:** consulte [docs/product-direction.md](docs/product-direction.md) antes de propor ou implementar mudanças funcionais. O documento registra os conceitos e decisões aprovados em 30/11/2026, incluindo uma ordem de serviço por tarefa e data prevista, além das questões que ainda precisam ser definidas. O `spec.md` atual é uma especificação anterior e ainda precisa ser consolidado com essa direção; em caso de conflito conceitual, não o utilize isoladamente como fonte de requisitos.
+> **Direção atual do produto:** consulte [docs/product-direction.md](docs/product-direction.md) antes de propor ou implementar mudanças funcionais. Para conhecer o estado técnico legado, as dependências afetadas e a estratégia de refatoração aprovada, consulte [docs/refactoring-assessment.md](docs/refactoring-assessment.md). A implementação está em transição para o domínio familiar; descrições de funcionalidades atuais não devem ser interpretadas automaticamente como requisitos do novo domínio.
 
 🪧 **Vitrine.Dev** | 
 --- | ---
@@ -15,27 +15,28 @@ O produto tem foco doméstico e familiar. Não pretende ser um sistema profissio
 🚀 **Demonstração** | [Acessar aplicação publicada no Render](https://organizador-demo.onrender.com) · [Código-fonte no GitHub](https://github.com/CarolMaini/sistema-tarefas)
 🔥 **Desafio** | Projeto autoral
 
-## 🔨 Funcionalidades do projeto
+## 🔨 Funcionalidades e estado do projeto
 
-O projeto está em desenvolvimento incremental. Os itens abaixo distinguem funcionalidades já implementadas no código das que ainda estão em evolução ou planejamento.
+O projeto está em refatoração do domínio. A implementação legada contém partes dos fluxos abaixo, mas eles serão adaptados ao modelo familiar antes de serem considerados a experiência funcional-alvo.
 
-| Funcionalidade | Estado atual |
+| Área | Estado |
 |---|---|
-| Cadastro, autenticação por e-mail e senha e redefinição de senha | Implementada |
+| Cadastro e autenticação por e-mail/senha | Implementados na base atual; a fundação accounts.User será preservada |
 | Login social com Google | Configurado; depende de credenciais OAuth e homologação |
-| Espaços de trabalho, membros e papéis | Parcialmente implementada; o modelo familiar está em definição |
-| Criação de tarefas e atribuição de responsáveis às ocorrências | Parcialmente implementada; o domínio de ordem de serviço será consolidado |
-| Recorrências semanais, quinzenais e mensais | Implementada no código; regras finais de calendário fixo precisam ser confrontadas com a implementação |
-| Geração de ordens de serviço e calendário mensal | Implementada no código; validação funcional em andamento |
-| Registro de execução, horários, comentários e anexos | Parcialmente implementada |
-| Auditoria de alterações | Parcialmente implementada |
-| Central de notificações e envio assíncrono de e-mails | Planejada |
+| Família, membros, papéis e convites | Direção funcional aprovada; implementação pendente |
+| Workspaces familiares | Implementação atual baseada em proprietário/membership local; será substituída |
+| Tasks e recorrência | Implementação atual usa regras e frequências legadas; será adaptada |
+| WorkOrders | Modelo-alvo aprovado; substituirá TaskOccurrence/TaskAssignment |
+| Execução e anexos | Há implementação legada; precisa ser adaptada para separar responsável e executor |
+| Calendário e distribuição familiar | Requisitos aprovados; interfaces consolidadas ainda pendentes |
+| Auditoria | Implementada parcialmente e vinculada ao modelo legado; será adaptada |
+| Notificações | Estrutura inicial; entrega ao usuário permanece planejada/incompleta |
 
 ## 🚀 Demonstração pública
 
-A aplicação está publicada no Render em [organizador-demo.onrender.com](https://organizador-demo.onrender.com). A publicação é mantida separadamente na branch `render`, que contém o Blueprint `render.yaml` e a configuração específica do ambiente demonstrativo.
+A aplicação está publicada no Render em [organizador-demo.onrender.com](https://organizador-demo.onrender.com). A publicação existente é destinada à demonstração e não representa a versão-alvo da refatoração em andamento.
 
-A demonstração oferece acesso pelo botão **Entrar como visitante**, com dados compartilhados de exemplo e bloqueio de operações de escrita para proteger a experiência dos visitantes. A branch `main` permanece como linha principal de desenvolvimento.
+A demonstração oferece acesso pelo botão **Entrar como visitante**, com dados compartilhados de exemplo e bloqueio de operações de escrita para proteger a experiência dos visitantes. A branch main é a linha principal de desenvolvimento. Ao término da refatoração, a publicação será preparada novamente a partir da main, reaproveitando o Blueprint e os recursos de infraestrutura que continuarem pertinentes.
 
 > O ambiente publicado é destinado à demonstração e avaliação do projeto. Não utilize dados pessoais, confidenciais ou informações reais. A publicação pública não significa homologação para operação produtiva com usuários e dados reais.
 
@@ -44,7 +45,7 @@ A demonstração oferece acesso pelo botão **Entrar como visitante**, com dados
 - **Python 3.12** — linguagem principal.
 - **Django 6.1.3** — framework web e organização da aplicação.
 - **PostgreSQL** — banco de dados principal previsto para produção.
-- **SQLite** — banco utilizado no desenvolvimento local.
+- **SQLite** — banco utilizado no desenvolvimento local/testes.
 - **Django Templates, HTML e Tailwind CSS** — camada de apresentação.
 - **JavaScript** — interações pontuais no front-end.
 - **Django Allauth** — autenticação e integração com login social.
@@ -54,32 +55,15 @@ A demonstração oferece acesso pelo botão **Entrar como visitante**, com dados
 - **Ruff** — análise estática e padronização do código.
 - **GitHub Actions** — automação de verificações de qualidade.
 
-A arquitetura segue o modelo de monólito modular Django, com separação de responsabilidades por aplicações:
+A arquitetura segue o modelo de monólito modular Django. A estrutura atual e a direção arquitetural estão descritas em [docs/architecture.md](docs/architecture.md).
 
-- `accounts`: identidade e autenticação.
-- `access`: permissões e controle de acesso.
-- `workspaces`: espaços de trabalho.
-- `tasks`: tarefas.
-- `scheduling`: recorrências e geração de ordens de serviço (uma por tarefa e data prevista).
-- `notifications`: notificações.
-- `audit`: registros de auditoria.
-- `dashboard`: visão geral e acompanhamento.
+## 🧪 Engenharia e qualidade
 
-## 🧪 Destaques técnicos
+A CI está configurada para executar Ruff, verificações do Django, validação das configurações de produção, conferência de migrações, testes automatizados, build Docker e smoke test do container. Isso descreve a configuração versionada; não significa que essas validações tenham sido executadas durante o diagnóstico da refatoração.
 
-Além das telas e dos fluxos de organização, o projeto inclui decisões de engenharia que podem ser exploradas no código e nos testes automatizados:
+O diagnóstico técnico identificou dependências entre WorkspaceMembership, TaskOccurrence, TaskAssignment e TaskExecution em views, formulários, templates, dashboard, auditoria e demonstração. A estratégia aprovada é reconstruir as migrações dos domínios afetados, manter accounts.User como fundação e migrar para Família, WorkOrder e autorização por papel familiar. Nenhum reset de banco deve ocorrer antes de a nova estrutura estar pronta e aprovada.
 
-- **Recorrências idempotentes:** geração de ordens de serviço semanais, quinzenais e mensais, com proteção contra duplicidade e cobertura de limites de calendário, incluindo virada de ano e ano bissexto.
-- **Regras de autorização por espaço:** validação de pertencimento e papel do usuário, com bloqueio de acesso e atribuições para contas inativas. Essas regras descrevem o modelo atual e serão revistas com a introdução da organização familiar.
-- **Execução rastreável:** registro de execuções por responsável, preservação do histórico e eventos de auditoria em operações relevantes.
-- **Validação de arquivos:** restrição de formatos e tamanho dos anexos, nomes de armazenamento aleatórios e download protegido por autenticação e autorização.
-- **Validação no nível do modelo:** regras de integridade executadas também em gravações diretas pelo ORM, com testes para cenários inválidos e legados.
-- **Integração contínua:** GitHub Actions executa Ruff, verificações do Django, validação das configurações de produção, conferência de migrações, testes automatizados, build Docker e smoke test do container.
-- **Manutenção de dependências:** Dependabot configurado para verificações semanais de Python, Docker e GitHub Actions.
-
-Consulte [docs/product-direction.md](docs/product-direction.md) para a direção funcional e [docs/architecture.md](docs/architecture.md), [docs/security.md](docs/security.md) e [docs/authorization.md](docs/authorization.md) para conhecer a arquitetura, os controles e as decisões técnicas atuais.
-
-> Os itens acima descrevem mecanismos presentes no código e cobertos por verificações automatizadas; não significam que a aplicação esteja hospedada ou homologada como serviço de produção.
+Consulte [docs/refactoring-assessment.md](docs/refactoring-assessment.md) para o inventário e plano técnico, [docs/product-direction.md](docs/product-direction.md) para decisões funcionais, [docs/architecture.md](docs/architecture.md) para arquitetura, [docs/authorization.md](docs/authorization.md) para permissões e [docs/recurrence-rules.md](docs/recurrence-rules.md) para recorrência.
 
 ## 📁 Acesso ao projeto
 
@@ -140,7 +124,7 @@ O código-fonte está disponível publicamente no GitHub:
 
 ### Execução com Docker Compose
 
-Com o arquivo `.env` configurado, execute:
+Com o arquivo .env configurado, execute:
 
 ```bash
 docker compose up --build
@@ -165,16 +149,20 @@ python src/manage.py check
 
 ### Configuração opcional do Google
 
-Para habilitar o login com Google, configure `GOOGLE_OAUTH_CLIENT_ID` e `GOOGLE_OAUTH_CLIENT_SECRET` no arquivo `.env`, além da URL de callback `/accounts/google/login/callback/` no cliente OAuth. Sem essas credenciais, a autenticação por e-mail e senha continua disponível.
+Para habilitar o login com Google, configure GOOGLE_OAUTH_CLIENT_ID e GOOGLE_OAUTH_CLIENT_SECRET no arquivo .env, além da URL de callback /accounts/google/login/callback/ no cliente OAuth. Sem essas credenciais, a autenticação por e-mail e senha continua disponível.
 
-## 📚 Documentação e próximos passos
+## 📚 Documentação
 
-- [Direção do produto e conceitos de domínio](docs/product-direction.md): referência funcional atual, decisões aprovadas e questões em aberto.
+- [Direção do produto e conceitos de domínio](docs/product-direction.md): decisões funcionais aprovadas e questões em aberto.
+- [Diagnóstico técnico e estratégia de refatoração](docs/refactoring-assessment.md): inventário do legado, dependências, riscos e plano aprovado.
+- [Arquitetura](docs/architecture.md): estrutura atual e direção arquitetural.
+- [Autorização](docs/authorization.md): modelo legado e matriz de permissões familiares aprovada.
+- [Recorrência](docs/recurrence-rules.md): implementação legada e regras-alvo.
+- [Implantação](docs/deployment.md): configuração operacional.
 - [Constitution do Spec Kit](.specify/memory/constitution.md): princípios obrigatórios de produto e engenharia.
 - [Especificação anterior](spec.md): documento legado que será revisado e consolidado com a direção atual.
-- A pasta `docs/` contém documentação técnica e operacional complementar.
 
-A demonstração pública está disponível no Render, enquanto a preparação para uma operação de produção com dados reais continua sujeita a validações funcionais e operacionais, revisão de segurança, monitoramento e testes de restauração de backups. Funcionalidades identificadas como parciais ou planejadas não devem ser consideradas integralmente disponíveis.
+A demonstração pública continua sujeita a limitações funcionais e operacionais. A preparação para uma operação de produção com dados reais depende de validações funcionais, revisão de segurança, monitoramento e testes de restauração de backups.
 
 ---
 
