@@ -1,6 +1,6 @@
 <!--
 Sync Impact Report
-- Version change: 1.0.2 -> 2.0.0 (MAJOR: product purpose and core domain principles redefined)
+- Version change: 2.0.0 -> 2.1.0 (MINOR: clarify direct WorkOrder lifecycle and pre-launch schema replacement)
 - Modified principles: product scope, family organization, task/occurrence lifecycle, recurrence semantics
 - Sections added: domestic/family-first product principle; inclusive participation and fair distribution
 - Sections removed: none; previous task-centric assumptions are superseded where they conflict with the approved product direction
@@ -20,15 +20,16 @@ Sync Impact Report
 - A Família MUST ser tratada como organização principal, reunindo membros e espaços de trabalho.
 - O conceito de Espaço de trabalho (Workspace) MUST ser mantido; um workspace representa um contexto doméstico e MUST NOT ser renomeado para Ativo.
 - O conceito de Tarefa (Task) MUST ser mantido. Uma tarefa recorrente já representa o planejamento da atividade; MUST NOT ser criada uma entidade separada de Plano de manutenção sem requisito aprovado.
-- A Ordem de serviço MUST representar a instância concreta de uma tarefa em uma data prevista e deverá concentrar o ciclo de responsabilidade e execução atualmente distribuído entre ocorrência, atribuição e execução.
-- Responsável e executor MUST poder ser representados separadamente, pois quem recebe uma tarefa não é necessariamente a única pessoa que participa de sua conclusão.
-- A implementação MUST preservar o histórico e analisar impactos em dados, permissões e integrações antes de renomear, remover ou substituir estruturas existentes.
+- A Ordem de serviço MUST ser gerada diretamente a partir da tarefa, uma ordem por tarefa e data prevista; MUST NOT haver entidade Occurrence intermediária.
+- Cada ordem MUST ter seu próprio responsável atual e registrar separadamente quem efetivamente concluiu.
+- A ordem MUST preservar uma cópia dos dados descritivos relevantes da tarefa no momento da geração, para que edições posteriores não alterem ordens já geradas.
+- Como o projeto ainda não possui uso real nem dados de produção, modelos e migrações antigas MAY ser substituídos ou removidos durante a reestruturação, sem obrigação de preservar dados de desenvolvimento. O esquema e as migrações resultantes MUST permanecer consistentes.
 
 ### III. Recorrência e integridade
 - O planejamento MUST suportar visões semanais e mensais.
 - Recorrências MUST suportar, no mínimo, frequências semanais, quinzenais e mensais, conforme regras funcionais aprovadas.
 - A recorrência MUST seguir calendário fixo ancorado na programação original; a conclusão atrasada de uma ordem MUST NOT deslocar a próxima data prevista.
-- A geração de ordens MUST ser idempotente e evitar duplicidades.
+- A geração de ordens de serviço MUST ser idempotente e evitar duplicidades; uma tarefa MUST gerar no máximo uma ordem para cada data prevista.
 - Operações que dependam de múltiplas alterações MUST preservar a integridade dos dados e utilizar transações.
 - A reivindicação de uma ordem sem responsável MUST ser atômica, impedindo que duas pessoas a assumam simultaneamente.
 
@@ -70,4 +71,4 @@ Esta Constitution define os princípios obrigatórios do projeto. Alterações M
 
 As versões MUST seguir SemVer: MAJOR para redefinições incompatíveis de princípios; MINOR para novos princípios ou expansão material; PATCH para esclarecimentos sem alteração semântica. Alterações incompatíveis MUST registrar seus impactos e a migração necessária.
 
-**Versão**: 2.0.0 | **Ratificada**: TODO(RATIFICATION_DATE): confirmar a data original de adoção | **Última alteração**: 2026-11-30
+**Versão**: 2.1.0 | **Ratificada**: TODO(RATIFICATION_DATE): confirmar a data original de adoção | **Última alteração**: 2026-11-30
